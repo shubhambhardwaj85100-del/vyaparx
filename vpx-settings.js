@@ -65,9 +65,10 @@ const v=inputs.map(i=>i.type==='number'?parseFloat(i.value):i.value);
 out.textContent='';
 if(v.some((x,i)=>inputs[i].type==='number'?!(x>=0):inputs[i].type==='date'&&!x)){out.textContent='Sahi values bharein';return}
 const r=run(v);
-if(r.link)el('a',{href:r.link,target:'_blank',rel:'noopener',textContent:r.text},out);
+if(typeof r==='object')el('a',{href:r.link,target:'_blank',rel:'noopener',textContent:r.text},out);
 else out.textContent=/NaN|∞|Infinity/.test(r)?'Sahi values bharein':r}},main);
 out=el('output',{},main)}
 $('.fab').onclick=()=>{menu();dlg.showModal()};
 $('.x').onclick=()=>dlg.close();
 })();
+
