@@ -72,3 +72,44 @@ $('.fab').onclick=()=>{menu();dlg.showModal()};
 $('.x').onclick=()=>dlg.close();
 })();
 
+// Mobile menu aur WhatsApp button
+(()=>{
+const WHATSAPP=[['8510047874','WhatsApp: Shubham Bhardwaj (CEO)'],['7290818830','WhatsApp: Reshmi Kaushik (Vice President)']];
+const nav=document.querySelector('header nav'),theme=document.getElementById('themeToggle');
+if(nav&&theme){
+const css=document.createElement('style');
+css.textContent='#vpxMenu{display:none}@media(max-width:767px){#vpxMenu{display:block;padding:8px 12px;font-size:20px}header nav.vpx-open{display:flex!important;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;padding:16px;background:#fff;box-shadow:0 8px 16px #0004}.dark header nav.vpx-open{background:#020617}}';
+document.head.appendChild(css);
+const b=document.createElement('button');b.id='vpxMenu';b.type='button';b.textContent='☰';b.setAttribute('aria-label','Menu');
+theme.before(b);
+b.onclick=()=>nav.classList.toggle('vpx-open');
+nav.onclick=()=>nav.classList.remove('vpx-open');
+}
+const grid=document.getElementById('productGrid');
+if(grid){
+const add=()=>[...grid.children].forEach(card=>{
+const title=card.querySelector('h3');
+if(!title||card.querySelector('.vpx-wa'))return;
+WHATSAPP.forEach(([number,label])=>{
+const a=document.createElement('a');a.className='vpx-wa';a.target='_blank';a.rel='noopener';a.textContent=label;
+a.href='https://wa.me/91'+number+'?text='+encodeURIComponent('Namaste, mujhe "'+title.textContent+'" ke baare mein jaankari chahiye.');
+a.style.cssText='display:block;text-align:center;margin-top:8px;padding:10px;border-radius:12px;background:#0f7a3d;color:#fff;font-size:14px;font-weight:600';
+card.appendChild(a)})});
+new MutationObserver(add).observe(grid,{childList:true});add();
+}
+})();
+
+// Footer mein team
+(()=>{
+const footer=document.querySelector('footer');
+if(!footer)return;
+const box=document.createElement('div');
+box.style.cssText='max-width:80rem;margin:20px auto 70px;font-size:14px;line-height:2';
+[['Shubham Bhardwaj','CEO & Owner','8510047874'],['Reshmi Kaushik','Vice President & Business Partner','7290818830']].forEach(([name,role,number])=>{
+const p=document.createElement('p'),a=document.createElement('a');
+p.textContent=name+', '+role+': ';
+a.href='tel:+91'+number;a.textContent='+91 '+number;a.style.color='#6366f1';
+p.appendChild(a);box.appendChild(p)});
+footer.appendChild(box);
+})();
+
