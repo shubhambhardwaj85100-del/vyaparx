@@ -1,3 +1,4 @@
+
 (()=>{
 const host=document.createElement('div');document.body.appendChild(host);
 const root=host.attachShadow({mode:'open'});
@@ -113,3 +114,37 @@ p.appendChild(a);box.appendChild(p)});
 footer.appendChild(box);
 })();
 
+// Orders aur RFQ Firestore mein save karna
+window.addEventListener('load',async()=>{
+try{
+const base='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const [{getApp},{getAuth},{getFirestore,collection,addDoc,serverTimestamp}]=await Promise.all(['app','auth','firestore'].map(n=>import(base+n+'.js')));
+const app=getApp(),auth=getAuth(app),db=getFirestore(app);
+const val=id=>document.getElementById(id).value.trim();
+const ready=()=>{
+if(auth.currentUser)return true;
+alert('Pehle Google se login karein');
+window.closeModal('orderModal');window.openAuthModal('buyer');return false};
+const phone=()=>{
+const p=(prompt('Aapka 10 digit mobile number (contact ke liye):')||'').trim();
+if(/^\d{10}$/.test(p))return p;
+alert('Sahi 10 digit number daalein');return null};
+const save=(name,data)=>addDoc(collection(db,name),{...data,uid:auth.currentUser.uid,email:auth.currentUser.email,name:auth.currentUser.displayName||'',createdAt:serverTimestamp()})
+.catch(e=>{console.error(e);alert('Request server par save nahi hui. Kripya WhatsApp par message karein.')});
+
+const order=window.confirmOrder;
+window.confirmOrder=()=>{
+if(!ready())return;
+const p=phone();if(!p)return;
+order();
+save('orders',{code:document.getElementById('generatedCode').textContent,product:document.getElementById('orderProdTitle').textContent,quantity:Number(val('orderQty'))||1,city:val('orderCity')||'Faridabad',phone:p})};
+
+const rfq=window.submitRFQ;
+window.submitRFQ=e=>{
+e.preventDefault();
+if(!ready())return;
+const p=phone();if(!p)return;
+const data={product:val('rfqProduct'),quantity:val('rfqQty'),city:val('rfqCity'),phone:p};
+rfq(e);save('rfqs',data)};
+}catch(e){console.error('Firestore load nahi hua',e)}
+});
